@@ -1,0 +1,11 @@
+# Stage 4: same ConfigMap as Stage 3, but the database is on the VM.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: notice-board-config
+data:
+  APP_VERSION: "1.1"
+  DB_HOST: "192.168.117.10"   # the VM's fixed host-only address
+  DB_PORT: "5432"
+  DB_NAME: notices
+  DB_USER: notice

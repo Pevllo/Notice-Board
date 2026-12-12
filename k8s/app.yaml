@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: notice-board:1.0
+          image: notice-board:1.1
           imagePullPolicy: IfNotPresent   # use the image loaded into minikube
           ports:
             - containerPort: 3000

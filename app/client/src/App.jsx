@@ -54,49 +54,75 @@ export default function App() {
   });
 
   return (
-    <main>
-      <h1>Course Notice Board</h1>
+    <>
+      <header className="hero">
+        <div className="wrap">
+          <p className="eyebrow">University announcements</p>
+          <h1>Course Notice Board</h1>
+          <p className="muted">A shared place for instructors to post updates and students to stay informed.</p>
+        </div>
+      </header>
 
-      <form onSubmit={submit}>
-        <h2>Post a notice</h2>
-        <label>
-          Course
-          <input {...field('course')} maxLength={20} placeholder="CET 322" />
-        </label>
-        <label>
-          Title
-          <input {...field('title')} maxLength={120} />
-        </label>
-        <label>
-          Message
-          <textarea {...field('body')} maxLength={2000} rows={4} />
-        </label>
-        <label>
-          Author
-          <input {...field('author')} maxLength={60} />
-        </label>
-        <button type="submit">Post</button>
-      </form>
+      <main className="wrap layout">
+        <form className="card" onSubmit={submit}>
+          <p className="eyebrow">Instructor desk</p>
+          <h2>Post a notice</h2>
+          <p className="muted">Share a clear update with your course.</p>
+          <label>
+            Course
+            <input {...field('course')} maxLength={20} placeholder="CET 322" />
+          </label>
+          <label>
+            Title
+            <input {...field('title')} maxLength={120} placeholder="What should students know?" />
+          </label>
+          <label>
+            Message
+            <textarea {...field('body')} maxLength={2000} rows={6} placeholder="Write the announcement..." />
+          </label>
+          <label>
+            Author
+            <input {...field('author')} maxLength={60} placeholder="Dr. Example" />
+          </label>
+          <button type="submit">Post</button>
+        </form>
 
-      {error && <p className="error" role="alert">{error}</p>}
+        <section>
+          <div className="list-head">
+            <p className="eyebrow">Latest updates</p>
+            <h2>Notices</h2>
+          </div>
 
-      <h2>Notices</h2>
-      {notices.length === 0 && !error && <p>No notices yet.</p>}
-      {notices.map((notice) => (
-        <article key={notice.id}>
-          <h3>{notice.title}</h3>
-          <p className="meta">
-            {notice.course} · {notice.author} · {new Date(notice.created_at).toLocaleString()}
-          </p>
-          <p className="body">{notice.body}</p>
-        </article>
-      ))}
+          {error && <p className="error" role="alert">{error}</p>}
+
+          {notices.length === 0 && !error && (
+            <div className="card empty">
+              <span className="empty-icon" aria-hidden="true">–</span>
+              <div>
+                <p>No notices yet</p>
+                <p className="muted">New course announcements will appear here.</p>
+              </div>
+            </div>
+          )}
+
+          {notices.map((notice) => (
+            <article className="card" key={notice.id}>
+              <span className="badge">{notice.course}</span>
+              <h3>{notice.title}</h3>
+              <p className="meta">
+                {notice.author} · {new Date(notice.created_at).toLocaleString()}
+              </p>
+              <p className="body">{notice.body}</p>
+            </article>
+          ))}
+        </section>
+      </main>
 
       {info && (
         <footer>
           Served by <strong>{info.server}</strong> · version {info.version}
         </footer>
       )}
-    </main>
+    </>
   );
 }

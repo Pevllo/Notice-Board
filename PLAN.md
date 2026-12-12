@@ -21,7 +21,7 @@ Checked on the development laptop on 2026-12-12:
 
 ### Decisions for the team
 
-1. **Hypervisor.** The brief names VirtualBox. Either install it, or get the teaching assistant's agreement to use VMware. This plan assumes VirtualBox; with VMware, only the network adapter names and IP range change.
+1. **Hypervisor.** The team uses VMware Workstation. The brief names VirtualBox, so **get the teaching assistant's agreement**. The VM's fixed host-only address is `192.168.117.10`; the steps actually used are in `vm/INSTALL.md`.
 2. **Git.** Done: the project has its own repository, on branch `main`.
 3. **Folder.** Decided: the project stays in the OneDrive `NOTICE_BOARD` folder. If installs are slow or files are locked, pause OneDrive syncing while working. Push to GitHub regularly.
 
@@ -57,10 +57,10 @@ There are two components: the app and the database. React is compiled to static 
 ```
 Windows laptop
 +----------------------------+        +--------------------------+
-| minikube (Kubernetes)      |        | VirtualBox VM (Ubuntu)   |
+| minikube (Kubernetes)      |        | VMware VM (Ubuntu 24.04) |
 |                            |        |                          |
 |  Service -> app Pod 1 -----+--5432->|  PostgreSQL              |
-|          -> app Pod 2 -----+------->|  192.168.56.10           |
+|          -> app Pod 2 -----+------->|  192.168.117.10           |
 +----------------------------+        +--------------------------+
 ```
 
@@ -180,14 +180,14 @@ notice-board/
 
 1. Create the VM: Ubuntu Server 24.04, 2 CPUs, 2 GB RAM, 20 GB disk.
 2. Add two network adapters: **NAT** for internet access and **Host-only** for access from the laptop.
-3. Give the host-only adapter a fixed address, for example `192.168.56.10`. Stage 4 depends on it not changing.
+3. Give the host-only adapter a fixed address, for example `192.168.117.10`. Stage 4 depends on it not changing.
 4. Install Nginx, PostgreSQL 16 and Node.js 24. Ubuntu's own Node.js package is older, so use the NodeSource repository.
 5. Create the database and user, then load `init.sql` **as the app's user** so that it owns the table.
 6. Run the app as a systemd service with `Restart=always`. Keep the password in a root-only environment file.
 7. Configure Nginx to forward port 80 to port 3000.
 8. Record every command in `vm/INSTALL.md`.
 
-**Done when:** `http://192.168.56.10` opens in the laptop's browser, the service returns after a VM reboot, and another member has followed `INSTALL.md` successfully.
+**Done when:** `http://192.168.117.10` opens in the laptop's browser, the service returns after a VM reboot, and another member has followed `INSTALL.md` successfully.
 
 ### Task 3: Containers (Week 10, 3 marks)
 
@@ -219,7 +219,7 @@ notice-board/
 ### Task 5: Hybrid (Week 12, 3 marks)
 
 1. On the VM, set PostgreSQL's `listen_addresses` to include the host-only address.
-2. In `pg_hba.conf`, allow only the app's user and database from `192.168.56.0/24`, with `scram-sha-256`. Apply the same limit in the firewall.
+2. In `pg_hba.conf`, allow only the app's user and database from `192.168.117.0/24`, with `scram-sha-256`. Apply the same limit in the firewall.
 3. Delete the Stage 3 database Deployment, so the app cannot be using it by mistake.
 4. Apply `config-hybrid.yaml`, then run `kubectl rollout restart deployment notice-board`. Pods do not pick up changed environment variables by themselves.
 5. Draw the final diagram.
@@ -230,7 +230,7 @@ notice-board/
 
 1. The VM has the expected address: `ip a`.
 2. PostgreSQL is listening on it: `ss -ltn`.
-3. The laptop can connect: `Test-NetConnection 192.168.56.10 -Port 5432`.
+3. The laptop can connect: `Test-NetConnection 192.168.117.10 -Port 5432`.
 4. The firewall and `pg_hba.conf` allow the source address shown in the PostgreSQL log.
 5. If it still fails, agree with the teaching assistant to use the brief's accepted alternative: minikube inside the VM. That VM will need more CPU and memory.
 

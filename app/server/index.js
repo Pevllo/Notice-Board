@@ -4,7 +4,7 @@ const express = require('express');
 const pool = require('./db');
 
 const PORT = Number(process.env.PORT || 3000);
-const VERSION = process.env.APP_VERSION || '1.0';
+const VERSION = process.env.APP_VERSION || '1.1';
 const MAX_LENGTH = { course: 20, title: 120, body: 2000, author: 60 };
 
 const app = express();

@@ -1,12 +1,82 @@
-body { margin: 0; font-family: system-ui, sans-serif; background: #f4f5f7; color: #1f2430; }
-main { max-width: 640px; margin: 0 auto; padding: 24px 16px; }
-form, article { background: #fff; border: 1px solid #dde0e6; border-radius: 8px; padding: 16px; margin-bottom: 16px; }
-form h2 { margin-top: 0; }
-label { display: block; margin-bottom: 12px; font-weight: 600; }
-input, textarea { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; padding: 8px; font: inherit; font-weight: 400; border: 1px solid #c5c9d3; border-radius: 6px; }
-button { padding: 8px 20px; font: inherit; color: #fff; background: #2f5fd0; border: 0; border-radius: 6px; cursor: pointer; }
-article h3 { margin: 0 0 4px; }
-.meta { margin: 0; color: #606675; font-size: 0.9rem; }
-.body { white-space: pre-wrap; overflow-wrap: anywhere; }
-.error { color: #a4161a; }
-footer { color: #606675; font-size: 0.85rem; text-align: center; }
+:root {
+  --ink: #1f2338;
+  --muted: #5f6478;
+  --accent: #5046a5;
+  --line: #e0e0e6;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  line-height: 1.5;
+  background: #f5f4f0;
+  color: var(--ink);
+}
+
+#root { min-height: 100vh; display: flex; flex-direction: column; }
+.wrap { width: 100%; max-width: 1220px; margin: 0 auto; padding: 0 24px; }
+
+.hero { background: #fcfcfb; border-bottom: 1px solid var(--line); padding: 48px 0; }
+h1 { margin: 0; font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 400; letter-spacing: -0.02em; line-height: 1.15; }
+h2 { margin: 0; font-size: 1.6rem; font-weight: 500; }
+h3 { margin: 10px 0 2px; font-size: 1.2rem; overflow-wrap: anywhere; }
+.muted { color: var(--muted); margin: 6px 0 0; }
+.eyebrow { margin: 0 0 6px; color: var(--accent); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+
+.layout { flex: 1; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3.6fr); gap: 56px; align-items: start; padding-top: 56px; padding-bottom: 56px; }
+section { min-width: 0; }
+
+.card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 30px; box-shadow: 0 10px 30px rgb(31 35 56 / 5%); }
+
+label { display: block; margin-top: 22px; font-size: 0.9rem; font-weight: 700; }
+input, textarea {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 13px 14px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--ink);
+  background: #fdfdfd;
+  border: 1px solid #cbcdd8;
+  border-radius: 10px;
+}
+textarea { resize: vertical; }
+button {
+  width: 100%;
+  margin-top: 22px;
+  padding: 15px;
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: var(--accent);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 8px 18px rgb(80 70 165 / 22%);
+  cursor: pointer;
+}
+button:hover { background: #443b91; }
+input:focus-visible, textarea:focus-visible, button:focus-visible { outline: 3px solid #a9a2e8; outline-offset: 2px; }
+
+.list-head { border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 28px; }
+article { margin-bottom: 18px; }
+.badge { display: inline-block; padding: 3px 12px; border-radius: 999px; background: #edeafc; color: var(--accent); font-size: 0.8rem; font-weight: 700; }
+.meta { margin: 0 0 12px; color: var(--muted); font-size: 0.9rem; }
+.body { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.empty { display: flex; gap: 20px; align-items: center; padding-top: 56px; padding-bottom: 56px; }
+.empty p { margin: 0; }
+.empty-icon { flex: none; width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: #edeafc; color: var(--accent); font-size: 1.6rem; font-weight: 700; }
+.error { margin: 0 0 18px; padding: 14px 18px; border: 1px solid #efc4c6; border-radius: 12px; background: #fdf0f0; color: #8f1116; }
+
+footer { background: #fff; border-top: 1px solid var(--line); padding: 16px 24px; text-align: center; color: var(--muted); font-size: 0.85rem; }
+
+@media (max-width: 800px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-top: 28px; }
+  .hero { padding: 28px 0; }
+  .card { padding: 22px; }
+}

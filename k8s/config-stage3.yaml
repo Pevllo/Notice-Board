@@ -3,7 +3,7 @@ kind: ConfigMap
 metadata:
   name: notice-board-config
 data:
-  APP_VERSION: "1.0"
+  APP_VERSION: "1.1"
   DB_HOST: postgres        # the name of the database Service
   DB_PORT: "5432"
   DB_NAME: notices

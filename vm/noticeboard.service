@@ -1,0 +1,15 @@
+[Unit]
+Description=Course Notice Board
+After=network.target postgresql.service
+
+[Service]
+User=noticeboard
+WorkingDirectory=/opt/notice-board/app/server
+# Holds the database password. Readable by root only.
+EnvironmentFile=/etc/noticeboard.env
+ExecStart=/usr/bin/node index.js
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
