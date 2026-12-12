@@ -1,0 +1,48 @@
+# The application: used unchanged in Stage 3 and in the Stage 4 hybrid.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notice-board
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: notice-board
+  template:
+    metadata:
+      labels:
+        app: notice-board
+    spec:
+      containers:
+        - name: app
+          image: notice-board:1.0
+          imagePullPolicy: IfNotPresent   # use the image loaded into minikube
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: notice-board-config
+            - secretRef:
+                name: notice-board-secret
+          livenessProbe:                  # restart the container if the process hangs
+            httpGet: { path: /health, port: 3000 }
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:                 # send traffic only when the database is reachable
+            httpGet: { path: /ready, port: 3000 }
+            periodSeconds: 5
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notice-board
+spec:
+  type: NodePort
+  selector:
+    app: notice-board
+  ports:
+    - port: 80
+      targetPort: 3000
