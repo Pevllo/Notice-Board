@@ -12,8 +12,8 @@ measured are marked as such.
 |---|---|
 | Containers | Measured |
 | Kubernetes | Measured, except the four-copies row, which uses the scale test below |
-| VM | Not measured. The VM at `192.168.117.10` was not reachable when checked |
-| Hybrid | Not measured. It depends on the VM |
+| VM | Not measured. The VM at `192.168.117.10` is reachable now (port 5432 and the page both answer) |
+| Hybrid | Partly measured: self-healing with the database on the VM (below). Start time, disk, idle memory and app-stop rows not measured yet |
 
 ## Containers (Stage 2)
 
@@ -50,17 +50,27 @@ which minikube would not change for an existing profile). Deployments applied fr
 **Note on the app-stop rows:** Kubernetes waits longer before each restart. This is the crash-loop back-off, not
 the app taking longer to start. The Docker Compose rows above restarted without this delay.
 
-## Virtual machine (Stage 1) and hybrid (Stage 4)
+## Hybrid (Stage 4)
 
-Not measured. The VM at `192.168.117.10` did not accept connections on port 5432 when checked. Start the VM and
-confirm it is reachable, then take the VM timings: VM power-on to `/ready` 200, `free -m` idle memory, disk of the
-virtual disk file, and `systemctl kill noticeboard` behaviour. The hybrid timings follow the same steps once the
-cluster can reach the VM.
+Setup: the Kubernetes app (same image as Stage 2, 2 replicas, `config-hybrid.yaml`) connected to the database on the
+Stage 1 VM at `192.168.117.10`. The Stage 3 database Deployment was deleted. Minikube was the existing 16-CPU cluster.
+
+| Measure | Result | Notes |
+|---|---|---|
+| Self-healing (delete all app Pods, until 2 ready) | **2.7 s median** (3.2, 2.5, 2.7 s) | Timed from `kubectl delete pod -l app=notice-board` until the Deployment shows 2 ready replicas, polled every 0.5 s. Run 1 of the same test was not timed precisely and is excluded from the median |
+| Data after Pod deletion | Kept in all four runs. 2 notices before and after each run, and the notices from Kubernetes matched the VM's database each time | The data is in the VM's PostgreSQL, not in the Pods |
+
+Other hybrid measures (start time, disk, idle memory, app-stop behaviour, four copies) are not measured yet.
+
+## Virtual machine (Stage 1)
+
+Not measured. The VM answers on `192.168.117.10` (port 5432 and the page). Take these timings: VM power-on to `/ready`
+200, `free -m` idle memory, disk of the virtual disk file, and `systemctl kill noticeboard` behaviour.
 
 ## Open items before this table is complete
 
-- VM: start the VM and confirm `192.168.117.10:5432` is reachable, then measure the VM stage.
-- Hybrid: measure after the VM is reachable from the cluster.
+- VM: measure the VM stage (see above).
+- Hybrid: measure start time, disk, idle memory, and the app-stop behaviour, each three times.
 - Containers: repeat the anomalous run 3 of the app-kill test.
 - Repeat the single-sample idle-memory and self-healing and scaling runs if you want medians for those rows.
 - Decide whether to recreate the minikube cluster with the plan's 4 GB and 2 CPUs, or report these numbers as the actual setup.
