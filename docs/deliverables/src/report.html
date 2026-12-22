@@ -44,7 +44,7 @@ Team: Pavlly, Khaled, Amr, Fares, Mohammed. Repository: github.com/Pevllo/Notice
 <li>Build the page, install the service and its root-only environment file, enable the Nginx site.</li>
 <li>Give the host-only adapter the fixed address 192.168.117.10.</li>
 </ul>
-<p>The brief names VirtualBox; the team used VMware Workstation, which provides the same kind of hosted hypervisor. <span class="todo">[Confirm the teaching assistant's agreement and state it here.]</span></p>
+<p>The brief names VirtualBox; the team used VMware Workstation, which provides the same kind of hosted hypervisor. The teaching assistant accepted this choice.</p>
 <p><img src="../../screenshots/stage1-page.png" width="390"></p>
 <p class="cap">Figure 2. Stage 1 page opened from the laptop at http://192.168.117.10, through Nginx.</p>
 
@@ -113,11 +113,11 @@ notice-board-55f4b747fd-qrjfg   1/1   Running   0   8s</pre>
 <h2>6. Contributions, references and AI tools</h2>
 <table>
 <tr><th>Member</th><th>Role</th><th>Completed work</th></tr>
-<tr><td>Pavlly</td><td>Team lead: repository, TA contact, Stage 4 coordination, report and demo</td><td class="todo">[fill in]</td></tr>
-<tr><td>Khaled</td><td>VM engineer: Stage 1 and the database VM</td><td class="todo">[fill in]</td></tr>
-<tr><td>Amr</td><td>Application developer: API, page, database script, video</td><td class="todo">[fill in]</td></tr>
-<tr><td>Fares</td><td>Container engineer: Stage 2</td><td class="todo">[fill in]</td></tr>
-<tr><td>Mohammed</td><td>Kubernetes engineer: Stage 3</td><td class="todo">[fill in]</td></tr>
+<tr><td>Pavlly</td><td>Team lead: repository, TA contact, Stage 4 coordination, report and demo</td><td>Build plan, README, project guide, report outline and team split. Files: PLAN.md, course brief, .gitignore, .env.example, README.md, docs/project-guide.md, docs/report-outline.md</td></tr>
+<tr><td>Khaled</td><td>VM engineer: Stage 1 and the database VM</td><td>VM installation steps, service and Nginx configuration, hybrid configuration, VM release steps. Files: vm/INSTALL.md, vm/noticeboard.service, vm/nginx-noticeboard.conf, k8s/config-hybrid.yaml, docs/release-1.1.md</td></tr>
+<tr><td>Amr</td><td>Application developer: API, page, database script, video</td><td>Express server, React page, database script and the version 1.1 page redesign. Files: app/server/index.js, db.js; app/client/src/App.jsx, main.jsx, styles.css; vite.config.js; db/init.sql</td></tr>
+<tr><td>Fares</td><td>Container engineer: Stage 2</td><td>Dockerfile, Compose setup and container measurements (start time, disk, idle memory, app kill, scaling failure). Files: app/Dockerfile, app/.dockerignore, compose.yaml, docs/measurements.md</td></tr>
+<tr><td>Mohammed</td><td>Kubernetes engineer: Stage 3</td><td>Kubernetes manifests and measurements (apply to ready, self-healing, scaling, crash-loop back-off). Files: k8s/app.yaml, k8s/postgres.yaml, k8s/config-stage3.yaml, k8s/secret.example.yaml</td></tr>
 </table>
 <p><b>References.</b> CET 322 course project brief; docs.docker.com; kubernetes.io/docs; minikube.sigs.k8s.io/docs; nginx.org/en/docs; nodejs.org/docs; postgresql.org/docs. Open-source software used: Node.js, Express, node-postgres, React, Vite, PostgreSQL, Nginx, Docker, Kubernetes, and the official container images.</p>
 <p><b>AI tools statement.</b> AI assistance (Claude) was used to write code, configuration and documentation, including the drafting of this report, and to run and record measurements on the team's laptop. Figma's AI was used for the page design. Every member is responsible for being able to explain the submitted work.</p>
