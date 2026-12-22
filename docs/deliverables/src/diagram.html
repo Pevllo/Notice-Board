@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+body{margin:0;background:#fff;font:17px Calibri,Arial,sans-serif;color:#1d2038;width:1200px}
+.row{display:flex;gap:14px;padding:12px}
+.m{flex:1;border:2px solid #4b3a7a;border-radius:8px;padding:10px;text-align:center}
+h3{margin:0 0 8px;font-size:18px;color:#4b3a7a}
+.b{border:1.5px solid #888;border-radius:6px;padding:8px 4px;margin:4px 0;background:#f5f4fb}
+.d{background:#e6f4f4}
+.a{text-align:center;color:#555;line-height:1}
+.note{text-align:center;padding:4px 12px 12px;font-size:17px}
+</style></head><body>
+<div class="note">Every model: <b>Browser &rarr; Node.js app (React page + API) &rarr; PostgreSQL</b></div>
+<div class="row">
+<div class="m"><h3>1. Virtual machine</h3><div class="b">Nginx :80</div><div class="a">&darr;</div><div class="b">App (systemd) :3000</div><div class="a">&darr;</div><div class="b d">PostgreSQL 16</div><p>One Ubuntu VM</p></div>
+<div class="m"><h3>2. Containers</h3><div class="b">localhost port</div><div class="a">&darr;</div><div class="b">app container</div><div class="a">&darr;</div><div class="b d">db container + volume</div><p>One Docker network</p></div>
+<div class="m"><h3>3. Kubernetes</h3><div class="b">Service (NodePort)</div><div class="a">&darr;</div><div class="b">App Pod &times; 2</div><div class="a">&darr;</div><div class="b d">PostgreSQL Pod + PVC</div><p>minikube cluster</p></div>
+<div class="m" style="border-width:4px"><h3>4. Hybrid</h3><div class="b">Service (NodePort)</div><div class="a">&darr;</div><div class="b">App Pod &times; 2 (minikube)</div><div class="a">&darr; TCP 5432</div><div class="b d">PostgreSQL on the VM<br>192.168.117.10</div><p>Kubernetes + image + VM</p></div>
+</div>
+</body></html>

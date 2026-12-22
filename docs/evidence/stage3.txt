@@ -1,0 +1,34 @@
+﻿> kubectl get pods -o wide
+NAME                            READY   STATUS        RESTARTS        AGE
+notice-board-55f4b747fd-9nkzh   1/1     Running       0               1s
+notice-board-55f4b747fd-qrjfg   1/1     Running       0               3s
+notice-board-7b4c5969f-45xmj    0/1     Terminating   1 (7h16m ago)   7h37m
+notice-board-7b4c5969f-cn5r6    0/1     Terminating   1 (7h16m ago)   7h37m
+postgres-755656c6cb-fvrf5       1/1     Running       0               14s
+
+> kubectl get deploy,svc
+NAME                           READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/notice-board   2/2     2            2           24h
+deployment.apps/postgres       1/1     1            1           14s
+
+NAME                   TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)        AGE
+service/kubernetes     ClusterIP   10.96.0.1        <none>        443/TCP        21d
+service/notice-board   NodePort    10.111.206.117   <none>        80:32158/TCP   24h
+service/postgres       ClusterIP   10.101.157.26    <none>        5432/TCP       14s
+
+> kubectl delete pod notice-board-55f4b747fd-9nkzh
+pod "notice-board-55f4b747fd-9nkzh" deleted from default namespace
+> kubectl get pods -l app=notice-board
+NAME                            READY   STATUS        RESTARTS        AGE
+notice-board-55f4b747fd-5kwzt   1/1     Running       0               3s
+notice-board-55f4b747fd-qrjfg   1/1     Running       0               6s
+notice-board-7b4c5969f-45xmj    0/1     Terminating   1 (7h16m ago)   7h37m
+
+> kubectl scale deployment notice-board --replicas=4
+deployment.apps/notice-board scaled
+> kubectl get pods -l app=notice-board
+NAME                            READY   STATUS    RESTARTS   AGE
+notice-board-55f4b747fd-5kwzt   1/1     Running   0          5s
+notice-board-55f4b747fd-cl6bh   1/1     Running   0          2s
+notice-board-55f4b747fd-dqbc6   1/1     Running   0          2s
+notice-board-55f4b747fd-qrjfg   1/1     Running   0          8s

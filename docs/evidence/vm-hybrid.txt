@@ -1,0 +1,16 @@
+vmdk bytes: 16829581314
+VM power-on to /ready, run 1: 30.1 s
+VM power-on to /ready, run 2: 33.8 s
+VM power-on to /ready, run 3: 32.8 s
+hybrid apply to 2 ready, run 1: 2.1 s
+hybrid apply to 2 ready, run 2: 6.1 s
+hybrid apply to 2 ready, run 3: 6.1 s
+hybrid process kill, run 1 (restarts before: 0): ready after 2.0 s
+hybrid process kill, run 2 (restarts before: 1): ready after 14.3 s
+hybrid process kill, run 3 (restarts before: 2): ready after 26.7 s
+hybrid scale 2 to 4, run 1: 6.0 s
+hybrid scale 2 to 4, run 2: 1.7 s
+hybrid scale 2 to 4, run 3: 1.7 s
+minikube memory after 5 min idle: 1.162GiB / 5.859GiB
+minikube volume: 4.0G
+vmware-vmx working set: 5399 MB

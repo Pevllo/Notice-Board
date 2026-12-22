@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Course Notice Board: technical report</title><style>
+body{font:11pt Calibri,Arial,sans-serif;line-height:1.15}
+h1{font-size:20pt;color:#4b3a7a;margin:0 0 4pt}
+h2{font-size:14pt;color:#4b3a7a;margin:12pt 0 4pt}
+h3{font-size:12pt;color:#1d2038;margin:8pt 0 3pt}
+p,ul{margin:0 0 6pt}
+table{border-collapse:collapse;width:100%;margin:4pt 0 8pt}
+td,th{border:1px solid #888;padding:3pt 5pt;font-size:9.5pt;vertical-align:top;text-align:left}
+th{background:#e8e5f3}
+pre{font:8pt Consolas,monospace;background:#f2f2f2;padding:5pt;margin:4pt 0 6pt}
+.cap{font-size:9pt;color:#555;text-align:center}
+.todo{background:#fff2a8}
+</style></head><body>
+
+<h1>Course Notice Board: One Service, Four Ways</h1>
+<p>CET 322 Introduction to Cloud Computing, Fall 2026. Track B (Education).<br>
+Team: Pavlly, Khaled, Amr, Fares, Mohammed. Repository: github.com/Pevllo/Notice-Board</p>
+
+<h2>1. Problem and users</h2>
+<p>Course announcements get lost across chat groups. Instructors have no single place to post them, and students have no single place to read them. The users are CET 322 instructors, who post notices, and students, who read them.</p>
+<p>The service is one page with a list of notices (newest first), a form to post a notice (course, title, message, author) and a footer showing which server answered and the app version. Login, editing, uploads and search are out of scope. All notices are invented; no real student data is used.</p>
+
+<h2>2. System architecture</h2>
+<p>The service has two components. The <b>application</b> is a Node.js (Express) server that serves a React page and a JSON API; it stores nothing itself. The <b>database</b> is PostgreSQL 16 and holds every notice.</p>
+<p><img src="diagram.png" width="620"></p>
+<p class="cap">Figure 1. The four deployment models. Model 4 is the hybrid design.</p>
+<p><b>Why each component is placed where it is (hybrid).</b> The application is stateless, so it runs on Kubernetes, where a Pod can be deleted, replaced or multiplied without losing anything. The database is stateful, so it runs on the virtual machine, where its disk and address do not depend on any Pod. The application finds it through the <code>DB_HOST</code> setting, which holds the VM's fixed host-only address.</p>
+<table>
+<tr><th>Endpoint</th><th>Purpose</th></tr>
+<tr><td>GET /api/notices, POST /api/notices</td><td>List and create notices</td></tr>
+<tr><td>GET /api/info</td><td>Name of the server or Pod that answered, and the version</td></tr>
+<tr><td>GET /health</td><td>Is the process alive? Does not touch the database (liveness)</td></tr>
+<tr><td>GET /ready</td><td>Can the app reach the database? (readiness)</td></tr>
+</table>
+<p>The two checks are separate so that a database outage makes Pods unready but does not restart healthy processes.</p>
+
+<h2>3. Stages 1 to 4</h2>
+<h3>3.1 Stage 1: virtual machine</h3>
+<p>An Ubuntu 24.04 virtual machine on VMware Workstation, with a NAT adapter for internet access and a host-only adapter for the laptop. The app runs as a <code>systemd</code> service that restarts automatically, Nginx forwards port 80 to port 3000, and PostgreSQL 16 runs on the same VM. Main steps, written out in <code>vm/INSTALL.md</code>:</p>
+<ul>
+<li>Copy the code to the VM; install Nginx, PostgreSQL and Node.js 24.</li>
+<li>Create the database user and database, and load <code>db/init.sql</code> as that user.</li>
+<li>Build the page, install the service and its root-only environment file, enable the Nginx site.</li>
+<li>Give the host-only adapter the fixed address 192.168.117.10.</li>
+</ul>
+<p>The brief names VirtualBox; the team used VMware Workstation, which provides the same kind of hosted hypervisor. <span class="todo">[Confirm the teaching assistant's agreement and state it here.]</span></p>
+<p><img src="../../screenshots/stage1-page.png" width="390"></p>
+<p class="cap">Figure 2. Stage 1 page opened from the laptop at http://192.168.117.10, through Nginx.</p>
+
+<h3>3.2 Stage 2: containers</h3>
+<p>A two-stage Dockerfile builds the React page, then copies it into a Node.js 24 image that runs as a non-root user. Node is started directly, so it receives <code>SIGTERM</code>. <code>compose.yaml</code> runs <code>app</code> and <code>db</code> on one network with a named volume, a database health check and <code>restart: unless-stopped</code>. One command starts both: <code>docker compose up --build -d</code>. After <code>docker compose down</code> and <code>up -d</code> the stored notice was still there.</p>
+<p><img src="../../screenshots/stage2-page.png" width="390"></p>
+<p class="cap">Figure 3. Stage 2 page served by the app container (laptop port 8088).</p>
+
+<h3>3.3 Stage 3: Kubernetes</h3>
+<p>On minikube the app is a Deployment with two replicas behind a NodePort Service, with a liveness probe on <code>/health</code> and a readiness probe on <code>/ready</code>. PostgreSQL is a one-replica Deployment with a PersistentVolumeClaim. Settings come from a ConfigMap, and the password from a Secret that is not committed. Main steps: start minikube, load the image, create the Secret and the init ConfigMap, apply <code>k8s/config-stage3.yaml</code>, <code>postgres.yaml</code> and <code>app.yaml</code>.</p>
+<p>Terminal output (excerpt, old terminating Pods omitted) showing self-healing and scaling:</p>
+<pre>&gt; kubectl delete pod notice-board-55f4b747fd-9nkzh
+pod "notice-board-55f4b747fd-9nkzh" deleted from default namespace
+&gt; kubectl get pods -l app=notice-board
+notice-board-55f4b747fd-5kwzt   1/1   Running   0   3s      &lt;- replacement
+notice-board-55f4b747fd-qrjfg   1/1   Running   0   6s
+&gt; kubectl scale deployment notice-board --replicas=4
+deployment.apps/notice-board scaled
+&gt; kubectl get pods -l app=notice-board
+notice-board-55f4b747fd-5kwzt   1/1   Running   0   5s
+notice-board-55f4b747fd-cl6bh   1/1   Running   0   2s
+notice-board-55f4b747fd-dqbc6   1/1   Running   0   2s
+notice-board-55f4b747fd-qrjfg   1/1   Running   0   8s</pre>
+<p>The Deployment keeps the requested number of Pods: when one is deleted, its ReplicaSet creates another. The Service gives one stable address and sends requests only to ready Pods.</p>
+<p><img src="../../screenshots/stage3-page.png" width="390"></p>
+<p class="cap">Figure 4. Stage 3 page served through the Service. This cluster database is separate from Stage 2, so it starts empty.</p>
+
+<h3>3.4 Stage 4: hybrid</h3>
+<p>The same image and Deployment are used, but <code>config-hybrid.yaml</code> sets <code>DB_HOST</code> to 192.168.117.10. On the VM, PostgreSQL listens on the network and <code>pg_hba.conf</code> allows only the app's user and database from the host-only network. The Stage 3 database is deleted first, so the app cannot use it by mistake. Then the app is restarted so it reads the new setting.</p>
+<p>Evidence: a notice posted through Kubernetes appeared in <code>psql</code> on the VM. All app Pods were deleted four times; the notices were unchanged each time.</p>
+<p><img src="../../screenshots/stage4-psql-query.png" width="420"></p>
+<p class="cap">Figure 5. <code>psql</code> on the VM showing notices written by the app on Kubernetes.</p>
+
+<h2>4. Comparison</h2>
+<p>All numbers were measured by the team on one laptop (Windows 11 Pro, Docker Desktop 29.9.2, minikube 1.39.0).</p>
+<table>
+<tr><th>Measure</th><th>VM</th><th>Containers</th><th>Kubernetes</th><th>Hybrid</th></tr>
+<tr><td>Time to start the service</td><td>32.8 s (median of 3), from VM power-on</td><td>6.4 s (median of 3), image built</td><td>12.0 s (median of 3), cluster running; <code>minikube start</code> adds 20.6 s (one run)</td><td>6.1 s (median of 3), VM and cluster running; app only</td></tr>
+<tr><td>Disk space used</td><td>16.8 GB virtual disk (whole guest system)</td><td>Images 258 MB + 667 MB; volume 47 MB</td><td>3.9 GB minikube volume (whole cluster)</td><td>4.0 GB minikube volume + 16.8 GB virtual disk</td></tr>
+<tr><td>Memory used when idle</td><td>1321 MB of 3863 MB in the guest (one sample)</td><td>App 21.6 MiB, database 24.2 MiB (one sample)</td><td>1.04 GiB, whole minikube container (one sample)</td><td>1.16 GiB minikube + 1321 MB in the VM (one sample each)</td></tr>
+<tr><td>Behaviour when the application is stopped</td><td>Restarted by <code>systemd</code>; ready in 3.4 s (median of 3), including its 3 s restart delay</td><td>Restarted by Docker; ready again in 1.9 s (median of 3)</td><td>Restarted by kubelet; ready in 2.9, 14.1, 30.4 s on successive kills. Deleted Pod replaced in 6.2 s (one run)</td><td>Ready in 2.0, 14.3, 26.7 s on successive kills. All Pods deleted: 2 ready in 2.7 s (median of 3); data kept</td></tr>
+<tr><td>Effort to run four copies</td><td>Not attempted: it needs four services on different ports and an Nginx upstream, set up by hand</td><td>Fails: <code>--scale app=4</code> conflicts on the fixed host port</td><td>One <code>kubectl scale</code> command; 4 ready in 1.8 s (one run)</td><td>One <code>kubectl scale</code> command; 4 ready in 1.7 s (median of 3)</td></tr>
+</table>
+<p><b>Effort to release a new version</b> (from <code>docs/release-1.1.md</code>): containers need one command (<code>docker compose up --build -d</code>); Kubernetes and hybrid need build, image load and apply, followed by a rolling update; the VM needs about eight manual steps (archive, copy, extract, build, install, change the version, restart, check).</p>
+<p><b>Discussion.</b></p>
+<ul>
+<li><b>Memory.</b> The two containers use about 46 MiB together. The minikube container uses about 1 GiB, mostly the cluster's own control plane. The VM uses about 1.3 GB for a whole guest operating system. These scopes differ: two processes, a cluster and a machine.</li>
+<li><b>Start time.</b> The VM is slowest (32.8 s) because a whole operating system boots. Kubernetes (12.0 s) starts the database and the app; hybrid (6.1 s) starts only the app, because the database is already running on the VM.</li>
+<li><b>Failure.</b> All four models restart a stopped process without help. Kubernetes waits longer after each repeated crash (crash-loop back-off), which protects the node from a process that keeps failing.</li>
+<li><b>Scaling.</b> This is the clearest difference. The Service spreads requests over any number of Pods; our Compose file publishes one fixed host port, so a second copy cannot start without a change and a load balancer.</li>
+<li><b>Limits.</b> The minikube cluster had 16 CPUs and about 12 GB RAM, not the planned 2 CPUs and 4 GB. Several values come from a single run.</li>
+</ul>
+<p><b>Conclusion.</b> For one copy of a small service, containers were the lightest in memory and disk and among the quickest to start. The VM is the heaviest to store and slowest to start. Kubernetes costs far more memory than containers and buys replacement of failed Pods and one-command scaling. The hybrid design keeps those benefits for the app while the data stays on a machine that does not change when Pods do.</p>
+
+<h2>5. Problems encountered and how they were resolved</h2>
+<table>
+<tr><th>Problem</th><th>Resolution</th></tr>
+<tr><td>Docker Desktop was not running when measurements began</td><td>Started it before measuring</td></tr>
+<tr><td>The existing minikube cluster ignored the planned CPU and memory settings</td><td>Kept it and recorded the actual size beside the results</td></tr>
+<tr><td>The first Compose app-kill test hung or gave a 91 s outlier: the outage is shorter than slow polling can see</td><td>Polled every 50 ms with a time limit and repeated three times</td></tr>
+<tr><td>Git Bash rewrote a volume path</td><td>Set <code>MSYS_NO_PATHCONV=1</code></td></tr>
+<tr><td><code>bc</code> was not available for timing arithmetic</td><td>Used <code>awk</code></td></tr>
+<tr><td>Pods stay 0/1 ready when the VM is off</td><td>Expected: <code>/ready</code> fails without the database. Start the VM before the app</td></tr>
+</table>
+
+<h2>6. Contributions, references and AI tools</h2>
+<table>
+<tr><th>Member</th><th>Role</th><th>Completed work</th></tr>
+<tr><td>Pavlly</td><td>Team lead: repository, TA contact, Stage 4 coordination, report and demo</td><td class="todo">[fill in]</td></tr>
+<tr><td>Khaled</td><td>VM engineer: Stage 1 and the database VM</td><td class="todo">[fill in]</td></tr>
+<tr><td>Amr</td><td>Application developer: API, page, database script, video</td><td class="todo">[fill in]</td></tr>
+<tr><td>Fares</td><td>Container engineer: Stage 2</td><td class="todo">[fill in]</td></tr>
+<tr><td>Mohammed</td><td>Kubernetes engineer: Stage 3</td><td class="todo">[fill in]</td></tr>
+</table>
+<p><b>References.</b> CET 322 course project brief; docs.docker.com; kubernetes.io/docs; minikube.sigs.k8s.io/docs; nginx.org/en/docs; nodejs.org/docs; postgresql.org/docs. Open-source software used: Node.js, Express, node-postgres, React, Vite, PostgreSQL, Nginx, Docker, Kubernetes, and the official container images.</p>
+<p><b>AI tools statement.</b> AI assistance (Claude) was used to write code, configuration and documentation, including the drafting of this report, and to run and record measurements on the team's laptop. Figma's AI was used for the page design. Every member is responsible for being able to explain the submitted work.</p>
+</body></html>

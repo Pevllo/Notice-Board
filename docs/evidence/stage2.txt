@@ -1,0 +1,5 @@
+﻿> docker compose ps
+SERVICE   IMAGE              STATUS                 PORTS
+app       notice-board:1.1   Up 7 hours             127.0.0.1:8088->3000/tcp
+db        postgres:16        Up 7 hours (healthy)   5432/tcp
+> notices before 'docker compose down': 1; after 'docker compose up -d': 1
