@@ -18,7 +18,7 @@ Browser -> Node.js app (React page + API) -> PostgreSQL
 | 3. Kubernetes | Deployment, 2 replicas | Pod with a PersistentVolumeClaim | URL from `minikube service` |
 | 4. Hybrid | The same Deployment and image | The Stage 1 VM | URL from `minikube service` |
 
-### Hybrid design
+#### Hybrid design
 
 ```
 Windows laptop
